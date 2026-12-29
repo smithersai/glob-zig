@@ -1,0 +1,9 @@
+{
+  "name": "glob-reference",
+  "private": true,
+  "dependencies": {
+    "glob": "15.0.8",
+    "minimatch": "11.0.18",
+    "path-scurry": "4.1.2"
+  }
+}

@@ -1,0 +1,17 @@
+.{
+    .name = .glob,
+    .version = "0.1.0",
+    .minimum_zig_version = "0.17.1",
+    .fingerprint = 0x87a155fe3547cfa5,
+    .paths = .{ "build.zig", "build.zig.zon", "src", "tests", "LICENSE.md", "README.md", "CHANGELOG.md" },
+    .dependencies = .{
+        .fdir = .{
+            .url = "https://github.com/smithersai/fdir-zig/archive/45d9761b9816f882865950e5aebdd11f92c09769.tar.gz",
+            .hash = "fdir-0.1.0-6Wmqe-dnAABX_dvATqFrGiRBxTH1VsC_-N6a0b8qY-7y",
+        },
+        .minimatch = .{
+            .url = "https://github.com/smithersai/minimatch-zig/archive/7fa6c955194eebb45c4d4d634631049e9fea3ccb.tar.gz",
+            .hash = "minimatch-0.1.0-XSqI99uNAAAFVc1QkecPfFEPou3R9oMNFhnWFWIb8CVG",
+        },
+    },
+}
