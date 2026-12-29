@@ -21,7 +21,7 @@ pub fn main(init: std.process.Init) !u8 {
     };
     defer result.deinit();
     var buf: [4096]u8 = undefined;
-    var out = std.Io.File.stdout().writer(init.io, &buf);
+    var out = std.Io.File.stdout().writerStreaming(init.io, &buf);
     try std.json.Stringify.value(result.items, .{}, &out.interface);
     try out.interface.writeByte('\n');
     try out.interface.flush();

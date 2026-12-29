@@ -27,6 +27,7 @@ jobs:
           zig build
           zig build test --summary all
           zig build test -Doptimize=ReleaseSafe --summary all
+          sh tests/redirection.sh
           diff -u <(echo '["main.zig","root.zig","tests.zig"]') <(./zig-out/bin/zig-glob src '**/*.zig' 'main.zig')
           diff -u <(echo '["root.zig","tests.zig"]') <(./zig-out/bin/zig-glob src '{root,tests}.zig')
       - name: Pin the reference runtime
