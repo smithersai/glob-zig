@@ -68,9 +68,11 @@ const Plan = struct {
     // a parent component or turn a relative input into an absolute one.
     fn include(self: *Plan, a: Allocator, pattern: Text, options: Options) !void {
         if (self.remaining == 0) return error.ExpansionLimit;
-        const raw = try relative(pattern);
-        if (raw.len == 0 or raw[raw.len - 1] == '/') return;
-        var expanded = try mm.braceExpand(a, raw, .{
+        // Preserve "./" during expansion. In "./{,src}/x", the empty
+        // alternative gives ".//x", which is relative. Validate all
+        // choices and charge the budget before dropping directories.
+        _ = try relative(pattern);
+        var expanded = try mm.braceExpand(a, pattern, .{
             .strict_brace_limits = .{ .max_results = self.remaining },
         });
         defer expanded.deinit();

@@ -10,8 +10,8 @@
             .hash = "fdir-0.1.0-6Wmqe-dnAABX_dvATqFrGiRBxTH1VsC_-N6a0b8qY-7y",
         },
         .minimatch = .{
-            .url = "https://github.com/smithersai/minimatch-zig/archive/7fa6c955194eebb45c4d4d634631049e9fea3ccb.tar.gz",
-            .hash = "minimatch-0.1.0-XSqI99uNAAAFVc1QkecPfFEPou3R9oMNFhnWFWIb8CVG",
+            .url = "https://github.com/smithersai/minimatch-zig/archive/6ba6eed268719c7845da76ce21f5da1fc1708dd6.tar.gz",
+            .hash = "minimatch-0.1.0-XSqI95KYAABUYZ8L9xHN2ah_wmbzphnGPjKyKCtmSD8H",
         },
     },
 }

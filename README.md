@@ -125,6 +125,41 @@ cd glob-zig
   npm traversal, link following, streaming, ignore lists and Windows
   paths are outside this release. Compare sorted sets before migrating.
 
+## Upgrade an existing checkout
+
+In a clean existing clone, build and check the previous revision first.
+Keep this shell open and leave the source files in place.
+
+```sh
+previous=$(git rev-parse HEAD)
+zig build
+./zig-out/bin/zig-glob src '**/*.zig' 'main.zig'
+git fetch origin main
+git log --oneline "$previous"..FETCH_HEAD
+```
+
+After reviewing the changes, switch and rebuild. The tests alone leave
+the installed binary unchanged. Both runs should print the same three
+file names in the same order as the first example.
+
+```sh
+git switch --detach FETCH_HEAD
+zig build
+zig build test --summary all
+./zig-out/bin/zig-glob src '**/*.zig' 'main.zig'
+```
+
+To roll back, run `git switch --detach "$previous"` and `zig build` again.
+Both switches leave HEAD detached. The CLI stores no state.
+
+Directory patterns now use the same validation and expansion budget as
+file patterns. For example, `./zig-out/bin/zig-glob src root.zig '{ok,..}/'`
+exits 1 with `InvalidPattern` and writes no JSON. Remove invalid alternatives
+before calling the command, even when you expect no files from that pattern.
+Use `./{,src}/*.zig` to match files in both the root and `src`. Without the
+leading `./`, the empty choice would expand to the absolute pattern `/*.zig` and
+the whole selection would fail.
+
 ## Work limits
 
 | Option | Default | Counted work |
@@ -156,7 +191,7 @@ tree. Expect these lines.
 ```text
 Matched 154 selections on 64 files with minimatch 11.0.16
 Matched 154 selections on 64 files with minimatch 11.0.18
-All five CLI error checks passed
+All seven CLI error checks passed
 ```
 
 Remove downloaded dependencies and outputs in this fresh clone.

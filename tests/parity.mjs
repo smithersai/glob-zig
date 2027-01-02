@@ -62,9 +62,11 @@ try {
   rejected([join(root, "missing"), "*"], 1, "cannot open root");
   rejected([root, "*", "../other"], 1, "InvalidPattern");
   rejected([root, "{1..4097}"], 1, "ExpansionLimit");
+  rejected([root, "src/A.sol", "{ok,..}/"], 1, "InvalidPattern");
+  rejected([root, "src/A.sol", "{1..4096}/"], 1, "ExpansionLimit");
   symlinkSync("src/A.sol", join(root, "alias.sol"));
   rejected([root, "**/*.sol"], 1, "SymlinkEncountered");
-  console.log("All five CLI error checks passed");
+  console.log("All seven CLI error checks passed");
 } finally {
   rmSync(root, { recursive: true, force: true });
 }

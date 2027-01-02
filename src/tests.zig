@@ -42,11 +42,39 @@ test "reject invalid paths before walking even when a bad choice is last" {
     var tmp = t.tmpDir(.{});
     defer tmp.cleanup();
     try tmp.dir.symLink(t.io, ".", "loop", .{});
-    for ([_]Text{ "", "/x", "../x", "ab\x00cd", "safe/{ok,..}/x", "{ok,/absolute}", "./../*" }) |p| {
+    for ([_]Text{ "", "/x", "../x", "ab\x00cd", "safe/{ok,..}/x", "safe/{ok,..}/", "{ok,/abs}/", "{ok,/absolute}", "./../*" }) |p| {
         try t.expectError(error.InvalidPattern, api.glob(t.allocator, t.io, tmp.dir, &.{ "*", p }, .{}));
     }
     try t.expectError(error.InvalidUtf8, api.glob(t.allocator, t.io, tmp.dir, &.{"\xff"}, .{}));
     try expect(tmp.dir, &.{}, .{}, &.{});
+}
+
+test "a leading dot keeps an empty brace alternative relative" {
+    var tmp = t.tmpDir(.{});
+    defer tmp.cleanup();
+    try write(tmp.dir, "a.zig");
+    try write(tmp.dir, "src/b.zig");
+    try expect(tmp.dir, &.{"./{,src}/*.zig"}, .{}, &.{ "a.zig", "src/b.zig" });
+    const dirs = &[_]Text{ "./{,src}/", "a.zig" };
+    try expect(tmp.dir, dirs, .{ .max_alternatives = 3 }, &.{"a.zig"});
+    try t.expectError(error.ExpansionLimit, api.glob(t.allocator, t.io, tmp.dir, dirs, .{ .max_alternatives = 2 }));
+    try t.expectError(error.InvalidPattern, api.glob(t.allocator, t.io, tmp.dir, &.{"{,src}/"}, .{}));
+}
+
+test "directory-only alternatives count before selection and traversal" {
+    var tmp = t.tmpDir(.{});
+    defer tmp.cleanup();
+    try write(tmp.dir, "one");
+    for ([_]Text{ "./", "././/", "one/", "." }) |dir| {
+        try expect(tmp.dir, &.{ dir, "one" }, .{ .max_alternatives = 2 }, &.{"one"});
+        try t.expectError(error.ExpansionLimit, api.glob(t.allocator, t.io, tmp.dir, &.{ dir, "one" }, .{ .max_alternatives = 1 }));
+    }
+    const patterns = &[_]Text{ "one", "{one,two}/" };
+    try expect(tmp.dir, patterns, .{ .max_alternatives = 3 }, &.{"one"});
+    try expect(tmp.dir, &.{"{one,two}/"}, .{ .max_alternatives = 2 }, &.{});
+    try tmp.dir.symLink(t.io, ".", "loop", .{});
+    try t.expectError(error.ExpansionLimit, api.glob(t.allocator, t.io, tmp.dir, patterns, .{ .max_alternatives = 2 }));
+    try t.expectError(error.InvalidUtf8, api.glob(t.allocator, t.io, tmp.dir, &.{"\xff/"}, .{}));
 }
 
 test "a file link, directory link or dangling link fails the entire scan" {
